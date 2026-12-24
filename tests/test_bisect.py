@@ -2,7 +2,7 @@ from pathlib import Path
 
 from conftest import REPRO_TEST
 
-from redhanded.bisect import find_culprit
+from redhanded.bisect import find_culprit, first_bad_commit
 
 
 def _repro(tmp_path: Path, body: str = REPRO_TEST) -> Path:
@@ -101,3 +101,14 @@ def test_unsure_reason_shows_the_last_output_line(regression_repo, tmp_path, py)
     result = find_culprit(repo.path, shas["c1"], shas["c6"], f"{py} -m pytest -q ../missing/test_x.py", confirm_runs=1)
     assert result.status == "unsure"
     assert "not reproduced" in result.reason or "Last output" in result.reason
+
+
+def test_reads_the_culprit_in_old_and_new_git_wording():
+    sha = "a" * 40
+    old = f"{sha} is the first bad commit\n"
+    new = f"{sha} is the first 'bad' commit\n"
+    log_new = f"# first 'bad' commit: [{sha}] Simplify order_total\n"
+    assert first_bad_commit("", old)["sha"] == sha
+    assert first_bad_commit("", new)["sha"] == sha
+    assert first_bad_commit(log_new, "")["sha"] == sha
+    assert first_bad_commit("", "bisect found nothing") is None

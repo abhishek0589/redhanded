@@ -1,0 +1,212 @@
+[
+  {
+    "id": "click-3449",
+    "repo": "https://github.com/pallets/click.git",
+    "issue": "https://github.com/pallets/click/issues/3449",
+    "fixed_at": "2026-05-29",
+    "good": "8.3.3",
+    "bad": "a5f5aa6d4012d256ccca24638f2642fc371e9f77",
+    "culprit": "c69643b60cf971cd5d8e5d3902632807ceab9b8f",
+    "test_file": "cases/click-3449.py",
+    "repro_source": "agent",
+    "test": "PYTHONPATH=src python3 -m pytest -q -p no:cacheprovider -W ignore {test_file}",
+    "notes": "Smoke case. Fixed before the 2026-06-30 cutoff used in examples, so never scored.",
+    "culprit_source": "The fix's own commit message; bisect result cross-checked with the maintainers' fix.",
+    "requires": []
+  },
+  {
+    "id": "tomlkit-655",
+    "repo": "https://github.com/python-poetry/tomlkit.git",
+    "issue": "https://github.com/python-poetry/tomlkit/issues/655",
+    "fixed_at": "2026-10-27",
+    "good": "0.15.0",
+    "bad": "eddd27e43a62fe58707c311bfad2f52e72493f53",
+    "culprit": "8cd44f58b499da3c80a29bc877a512665a15e0bb",
+    "test_file": "cases/tomlkit-655.py",
+    "repro_source": "agent",
+    "culprit_source": "The issue names PR #551.",
+    "requires": [],
+    "test": "PYTHONPATH=. python3 -m pytest -q -p no:cacheprovider {test_file}"
+  },
+  {
+    "id": "tomlkit-725",
+    "repo": "https://github.com/python-poetry/tomlkit.git",
+    "issue": "https://github.com/python-poetry/tomlkit/pull/726",
+    "fixed_at": "2026-12-04",
+    "good": "0.15.2",
+    "bad": "ce90030aad6f76495469a308547111dd3e5c770e",
+    "culprit": "73078ea2b86cd7a89ee27d5be9232ae1b3e85409",
+    "test_file": "cases/tomlkit-725.py",
+    "repro_source": "agent",
+    "culprit_source": "The fix PR names the 0.15.3 single-pass escaping rewrite (#709).",
+    "requires": [],
+    "test": "PYTHONPATH=. python3 -m pytest -q -p no:cacheprovider {test_file}"
+  },
+  {
+    "id": "platformdirs-675",
+    "repo": "https://github.com/tox-dev/platformdirs.git",
+    "issue": "https://github.com/tox-dev/platformdirs/issues/675",
+    "fixed_at": "2026-10-30",
+    "good": "4.13.7",
+    "bad": "c40ff0bd1589cd21b6e42dab7c8cb26f699983c1",
+    "culprit": "790ff1834cff89c2f4b1a02ebf5eaae27431ea2d",
+    "test_file": "cases/platformdirs-675.py",
+    "repro_source": "agent",
+    "culprit_source": "The issue names the added `from os import geteuid`; its commit located with git log -S.",
+    "requires": [],
+    "test": "test -f src/platformdirs/version.py || printf \"__version__ = version = \\\"0\\\"\\n__version_tuple__ = version_tuple = (0,)\\n\" > src/platformdirs/version.py; PYTHONPATH=src python3 -m pytest -q -p no:cacheprovider {test_file}"
+  },
+  {
+    "id": "tqdm-1828",
+    "repo": "https://github.com/tqdm/tqdm.git",
+    "issue": "https://github.com/tqdm/tqdm/issues/1828",
+    "fixed_at": "2026-09-11",
+    "good": "v4.69.1",
+    "bad": "8d6ff8de5a9066de77d0a9df3e80a022a3dcf146",
+    "culprit": "a61850121baa2f988bab9251b4d0567c4b5da53e",
+    "test_file": "cases/tqdm-1828.py",
+    "repro_source": "agent",
+    "culprit_source": "Diff review: first commit that drops unknown lengths before calling min(). Not named by maintainers.",
+    "requires": [],
+    "test": "PYTHONPATH=. python3 -m pytest -q -p no:cacheprovider {test_file}"
+  },
+  {
+    "id": "aiohttp-13274",
+    "repo": "https://github.com/aio-libs/aiohttp.git",
+    "issue": "https://github.com/aio-libs/aiohttp/issues/13274",
+    "fixed_at": "2026-08-02",
+    "good": "b9ef540d67accd5df0f0368fca42c8fc2304fced",
+    "bad": "073ee844bc1dfa30db191118c7f2cf119c96debb",
+    "culprit": "01e583bc318edec55cbd41a46d0773632f275998",
+    "test_file": "cases/aiohttp-13274.py",
+    "repro_source": "agent",
+    "culprit_source": "The issue names PR #12988.",
+    "requires": [
+      "multidict",
+      "yarl",
+      "propcache",
+      "frozenlist",
+      "aiosignal",
+      "aiohappyeyeballs"
+    ],
+    "test": "AIOHTTP_NO_EXTENSIONS=1 PYTHONPATH=. python3 -m pytest -q -p no:cacheprovider -p no:asyncio -W ignore {test_file}"
+  },
+  {
+    "id": "pytest-15284",
+    "repo": "https://github.com/pytest-dev/pytest.git",
+    "issue": "https://github.com/pytest-dev/pytest/issues/15284",
+    "fixed_at": "2026-10-30",
+    "good": "368d2fca78e86ac79ec269bb078fcb1259a94fed",
+    "bad": "4abdff385dfe09a7630f90dd86f077ab8528a702",
+    "culprit": "86c6c354e19d0c8713bb47d6cb1c4aaebea7cb6a",
+    "test_file": "cases/pytest-15284.py",
+    "repro_source": "agent",
+    "culprit_source": "The issue names PR #15006 (merge commit).",
+    "requires": [
+      "jax[cpu]",
+      "iniconfig",
+      "pluggy",
+      "packaging"
+    ],
+    "test": "test -f src/_pytest/_version.py || printf \"version = __version__ = \\\"9.2.0.dev0\\\"\\nversion_tuple = __version_tuple__ = (9, 2, 0)\\n\" > src/_pytest/_version.py; PYTHONPATH=src python3 {test_file}"
+  },
+  {
+    "id": "pytest-14717",
+    "repo": "https://github.com/pytest-dev/pytest.git",
+    "issue": "https://github.com/pytest-dev/pytest/pull/14717",
+    "fixed_at": "2026-12-22",
+    "good": "368d2fca78e86ac79ec269bb078fcb1259a94fed",
+    "bad": "ac98dd5dc43034f7d5f7f19519e2ef3e51a20fd7",
+    "culprit": "9db664649af9b24d496fb7ad482b66c0c341a28c",
+    "test_file": "cases/pytest-14717.py",
+    "repro_source": "agent",
+    "culprit_source": "The fix PR names commit 9db664649 (#14576).",
+    "requires": [
+      "iniconfig",
+      "pluggy",
+      "packaging"
+    ],
+    "test": "test -f src/_pytest/_version.py || printf \"version = __version__ = \\\"9.2.0.dev0\\\"\\nversion_tuple = __version_tuple__ = (9, 2, 0)\\n\" > src/_pytest/_version.py; PYTHONPATH=src python3 {test_file}"
+  },
+  {
+    "id": "pytest-15436",
+    "repo": "https://github.com/pytest-dev/pytest.git",
+    "issue": "https://github.com/pytest-dev/pytest/issues/15436",
+    "fixed_at": "2026-11-24",
+    "good": "a7b2446ee41a7298d3a0bc22c52f3b8bacae1566",
+    "bad": "27fd96a202cd17bbe97acca47cb3dfa10787875f",
+    "culprit": "2c69f05ca0e4df3516a843c81002a506757f803d",
+    "test_file": "cases/pytest-15436.py",
+    "repro_source": "agent",
+    "culprit_source": "The issue names merge 2c69f05ca (#15224).",
+    "requires": [
+      "iniconfig",
+      "pluggy",
+      "packaging"
+    ],
+    "test": "test -f src/_pytest/_version.py || printf \"version = __version__ = \\\"9.2.0.dev0\\\"\\nversion_tuple = __version_tuple__ = (9, 2, 0)\\n\" > src/_pytest/_version.py; PYTHONPATH=src python3 {test_file}"
+  },
+  {
+    "id": "black-5710",
+    "repo": "https://github.com/psf/black.git",
+    "issue": "https://github.com/psf/black/pull/5710",
+    "fixed_at": "2026-11-20",
+    "good": "26.10.1",
+    "bad": "95986c55b7cb565c89c4f70685c74b40ede574c5",
+    "culprit": "b10cbe43b8169e688ab86989ddcc8ad2a53ff2cd",
+    "test_file": "cases/black-5710.py",
+    "repro_source": "agent",
+    "culprit_source": "The fix PR names PR #5627.",
+    "requires": [
+      "click",
+      "mypy_extensions",
+      "packaging",
+      "pathspec",
+      "platformdirs",
+      "pytokens"
+    ],
+    "test": "test -f src/_black_version.py || echo \"version = \\\"0\\\"\" > src/_black_version.py; PYTHONPATH=src python3 -m pytest -q -p no:cacheprovider -W ignore {test_file}"
+  },
+  {
+    "id": "black-5626",
+    "repo": "https://github.com/psf/black.git",
+    "issue": "https://github.com/psf/black/pull/5626",
+    "fixed_at": "2026-10-30",
+    "good": "26.10.1",
+    "bad": "d16946630ead57eebf0db464c0cf2a58e4df7101",
+    "culprit": "f80efd49a60af5e202ac49499406cadd5305c154",
+    "test_file": "cases/black-5626.py",
+    "repro_source": "agent",
+    "culprit_source": "The fix PR names PR #5610.",
+    "requires": [
+      "click",
+      "mypy_extensions",
+      "packaging",
+      "pathspec",
+      "platformdirs",
+      "pytokens"
+    ],
+    "test": "test -f src/_black_version.py || echo \"version = \\\"0\\\"\" > src/_black_version.py; PYTHONPATH=src python3 -m pytest -q -p no:cacheprovider -W ignore {test_file}"
+  },
+  {
+    "id": "black-5681",
+    "repo": "https://github.com/psf/black.git",
+    "issue": "https://github.com/psf/black/pull/5681",
+    "fixed_at": "2026-11-12",
+    "good": "24.4.2",
+    "bad": "3146b798434ca4178ac11f59a516c79bf3c51e22",
+    "culprit": "b677a643c5322b6af2dbca1f8f7a4f8c98e732aa",
+    "test_file": "cases/black-5681.py",
+    "repro_source": "agent",
+    "culprit_source": "The fix PR names PR #4343.",
+    "requires": [
+      "click",
+      "mypy_extensions",
+      "packaging",
+      "pathspec",
+      "platformdirs",
+      "pytokens"
+    ],
+    "test": "test -f src/_black_version.py || echo \"version = \\\"0\\\"\" > src/_black_version.py; PYTHONPATH=src python3 -m pytest -q -p no:cacheprovider -W ignore {test_file}"
+  }
+]

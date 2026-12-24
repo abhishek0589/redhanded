@@ -18,6 +18,9 @@ from pathlib import Path
 from . import gitutil, runner
 
 _FIRST_BAD_RE = re.compile(r"^(?P<sha>[0-9a-f]{40}) is the first bad commit", re.M)
+# `git bisect log` records the answer in a stable form across git versions,
+# while the wording of `git bisect run` output has changed over time.
+_BISECT_LOG_RE = re.compile(r"^# first bad commit: \[(?P<sha>[0-9a-f]{40})\]", re.M)
 _SKIPPED_RE = re.compile(r"only 'skip'ped commits left to test", re.I)
 
 
@@ -108,16 +111,18 @@ def find_culprit(
             )
             log = proc.stdout + proc.stderr
             result.steps = log.count("running ")
+            bisect_log = gitutil.run(["git", "bisect", "log"], cwd=wt, check=False).stdout
         finally:
             gitutil.run(["git", "bisect", "reset", "--quiet"], cwd=wt, check=False)
 
-        match = _FIRST_BAD_RE.search(log)
+        match = _BISECT_LOG_RE.search(bisect_log) or _FIRST_BAD_RE.search(log)
         if not match:
             if _SKIPPED_RE.search(log):
                 result.candidates = re.findall(r"^([0-9a-f]{40})$", log, re.M)
                 result.reason = "bisect ended among skipped commits; the culprit is one of the candidates"
             else:
-                result.reason = "git bisect did not name a first bad commit"
+                tail = " | ".join(line for line in log.strip().splitlines()[-3:] if line.strip())
+                result.reason = f"git bisect did not name a first bad commit. Last output: {tail or '(none)'}"
             return result
 
         culprit = match["sha"]

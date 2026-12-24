@@ -17,10 +17,11 @@ from pathlib import Path
 
 from . import gitutil, runner
 
-_FIRST_BAD_RE = re.compile(r"^(?P<sha>[0-9a-f]{40}) is the first bad commit", re.M)
+# Newer git quotes the term ("is the first 'bad' commit"); accept both forms.
+_FIRST_BAD_RE = re.compile(r"^(?P<sha>[0-9a-f]{40}) is the first '?bad'? commit", re.M)
 # `git bisect log` records the answer in a stable form across git versions,
 # while the wording of `git bisect run` output has changed over time.
-_BISECT_LOG_RE = re.compile(r"^# first bad commit: \[(?P<sha>[0-9a-f]{40})\]", re.M)
+_BISECT_LOG_RE = re.compile(r"^# first '?bad'? commit: \[(?P<sha>[0-9a-f]{40})\]", re.M)
 _SKIPPED_RE = re.compile(r"only 'skip'ped commits left to test", re.I)
 
 
@@ -64,6 +65,11 @@ def _record(name: str, sha: str, status: str | None, outcomes: list[runner.Outco
         "runs": [o.status for o in outcomes],
         "tail": outcomes[-1].tail if outcomes else "",
     }
+
+
+def first_bad_commit(bisect_log: str, run_output: str) -> re.Match[str] | None:
+    """The commit `git bisect` settled on, from its log or its run output."""
+    return _BISECT_LOG_RE.search(bisect_log) or _FIRST_BAD_RE.search(run_output)
 
 
 def find_culprit(
@@ -112,10 +118,15 @@ def find_culprit(
             log = proc.stdout + proc.stderr
             result.steps = log.count("running ")
             bisect_log = gitutil.run(["git", "bisect", "log"], cwd=wt, check=False).stdout
+            if "first" in log and not first_bad_commit(bisect_log, log):
+                # Last resort for unfamiliar wording: bisect leaves its answer in refs/bisect/bad.
+                bad_ref = gitutil.run(["git", "rev-parse", "refs/bisect/bad"], cwd=wt, check=False).stdout.strip()
+                if re.fullmatch(r"[0-9a-f]{40}", bad_ref) and re.search(r"first .?bad.? commit", log):
+                    bisect_log += f"\n# first bad commit: [{bad_ref}]\n"
         finally:
             gitutil.run(["git", "bisect", "reset", "--quiet"], cwd=wt, check=False)
 
-        match = _BISECT_LOG_RE.search(bisect_log) or _FIRST_BAD_RE.search(log)
+        match = first_bad_commit(bisect_log, log)
         if not match:
             if _SKIPPED_RE.search(log):
                 result.candidates = re.findall(r"^([0-9a-f]{40})$", log, re.M)
